@@ -1,0 +1,199 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: radial-gradient(circle at 50% 80%, #1a120b 0%, #050508 65%, #000000 100%);
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* --- Contenedor de dos columnas (Foto a la izquierda, Frase a la derecha) --- */
+.content-wrapper {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 50px;
+  padding: 50px 40px 110px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* --- Marco dorado de la foto (Izquierda) --- */
+.frame-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 44vw;
+  max-height: 64vh;
+  pointer-events: auto;
+}
+
+.photo-box {
+  position: relative;
+  z-index: 1;
+  background-color: rgba(10, 10, 10, 0.85);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+  line-height: 0;
+}
+
+.photo-box img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 44vw;
+  max-height: 64vh;
+  object-fit: contain;
+}
+
+.golden-frame-svg {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ornament {
+  position: absolute;
+  width: clamp(110px, 18vw, 190px);
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.8));
+}
+
+.ornament-top-left {
+  top: -46px;
+  left: -32px;
+}
+
+.ornament-bottom-right {
+  bottom: -46px;
+  right: -32px;
+}
+
+/* --- Recuadro de la frase (Derecha) --- */
+.quote-box {
+  pointer-events: auto;
+  max-width: 420px;
+  width: 100%;
+  padding: 36px 32px;
+  background: rgba(10, 8, 6, 0.72);
+  backdrop-filter: blur(6px);
+  border: 2px solid #d4a63a;
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.85),
+    inset 0 0 18px rgba(212, 166, 58, 0.15);
+  text-align: center;
+  position: relative;
+}
+
+/* Línea interior decorativa */
+.quote-box::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(245, 217, 126, 0.35);
+  pointer-events: none;
+}
+
+.quote-text {
+  color: #fff4cc;
+  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+  line-height: 1.6;
+  font-style: italic;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  margin-bottom: 18px;
+}
+
+.quote-author {
+  display: block;
+  color: #f5d97e;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* --- Responsivo para celulares / pantallas pequeñas --- */
+@media (max-width: 820px) {
+  .content-wrapper {
+    flex-direction: column;
+    gap: 32px;
+    padding: 30px 20px 100px;
+    overflow-y: auto;
+  }
+
+  .frame-container,
+  .photo-box img {
+    max-width: 78vw;
+    max-height: 40vh;
+  }
+
+  .quote-box {
+    max-width: 84vw;
+    padding: 24px 20px;
+  }
+}
+
+/* --- Silueta de los edificios al fondo --- */
+.city {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(to top, rgba(255, 170, 60, 0.12), transparent);
+}
+
+.building {
+  background: #090808;
+  border-top: 1px solid rgba(255, 200, 120, 0.15);
+  box-shadow: inset 0 0 12px rgba(255, 180, 70, 0.08);
+  flex: 1;
+  margin: 0 2px;
+}
+
+.b1 { height: 45px; }
+.b2 { height: 70px; }
+.b3 { height: 35px; }
+.b4 { height: 80px; }
+.b5 { height: 55px; }
+.b6 { height: 65px; }
+.b7 { height: 40px; }
+.b8 { height: 75px; }
+.b9 { height: 50px; }
+.b10 { height: 60px; }
+
+.lights {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background-image: radial-gradient(circle, #ffe49c 1.5px, transparent 2px);
+  background-size: 38px 6px;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 4px #ffb833);
+}

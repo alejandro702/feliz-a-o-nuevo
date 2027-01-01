@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuegos Artificiales con Foto y Frase</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <!-- Contenedor principal: foto a la izquierda, frase a la derecha -->
+  <div class="content-wrapper">
+
+    <!-- Recuadro de la foto (izquierda) -->
+    <div class="frame-container">
+      <svg class="golden-frame-svg" viewBox="0 0 640 400" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8a621b" />
+            <stop offset="18%" stop-color="#f5d97e" />
+            <stop offset="35%" stop-color="#fff4b8" />
+            <stop offset="55%" stop-color="#c9972e" />
+            <stop offset="78%" stop-color="#ffe896" />
+            <stop offset="100%" stop-color="#7a5314" />
+          </linearGradient>
+          <filter id="goldShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.8" />
+          </filter>
+        </defs>
+        <rect x="4" y="4" width="632" height="392"
+              fill="none"
+              stroke="url(#goldGradient)"
+              stroke-width="6"
+              vector-effect="non-scaling-stroke"
+              filter="url(#goldShadow)" />
+      </svg>
+
+      <!-- Rulo superior izquierdo -->
+      <svg class="ornament ornament-top-left" viewBox="0 0 220 110" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGradTL" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8a621b" />
+            <stop offset="25%" stop-color="#fff4b8" />
+            <stop offset="60%" stop-color="#c9972e" />
+            <stop offset="100%" stop-color="#f5d97e" />
+          </linearGradient>
+        </defs>
+        <path d="M 210 64
+                 C 185 64, 175 12, 200 10
+                 C 225 8, 222 62, 178 68
+                 C 128 74, 96 36, 62 40
+                 C 34 44, 32 76, 54 84
+                 C 70 90, 78 76, 68 68"
+              fill="none" stroke="url(#goldGradTL)" stroke-width="5" stroke-linecap="round" />
+      </svg>
+
+      <!-- Rulo inferior derecho -->
+      <svg class="ornament ornament-bottom-right" viewBox="0 0 220 110" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldGradBR" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f5d97e" />
+            <stop offset="40%" stop-color="#c9972e" />
+            <stop offset="75%" stop-color="#fff4b8" />
+            <stop offset="100%" stop-color="#8a621b" />
+          </linearGradient>
+        </defs>
+        <path d="M 10 46
+                 C 35 46, 45 98, 20 100
+                 C -5 102, -2 48, 42 42
+                 C 92 36, 124 74, 158 70
+                 C 186 66, 188 34, 166 26
+                 C 150 20, 142 34, 152 42"
+              fill="none" stroke="url(#goldGradBR)" stroke-width="5" stroke-linecap="round" />
+      </svg>
+
+      <!-- Tu foto aquí -->
+      <div class="photo-box">
+        <img src="foto.jpg" alt="Foto dentro del marco dorado" />
+      </div>
+    </div>
+
+    <!-- Recuadro de la frase (derecha) -->
+    <div class="quote-box">
+      <p class="quote-text">
+        “Una ves vi aquellos ojos
+        oscuros y tan profundos que me 
+        perdi dentro de ellos y surgio 
+        un amor que ni el tiempo 
+        borrara el amor que siento
+        por ti gatita 
+
+        ”
+      </p>
+      <span class="quote-author">Feliz año nuevo gatita </span>
+    </div>
+
+  </div>
+
+  <!-- Silueta de la ciudad en la parte inferior -->
+  <div class="city">
+    <div class="building b1"></div>
+    <div class="building b2"></div>
+    <div class="building b3"></div>
+    <div class="building b4"></div>
+    <div class="building b5"></div>
+    <div class="building b6"></div>
+    <div class="building b7"></div>
+    <div class="building b8"></div>
+    <div class="building b9"></div>
+    <div class="building b10"></div>
+    <div class="lights"></div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const palettes = [
+      ["#3dffb5", "#1cc98f", "#a8ffdf"],
+      ["#ffb833", "#ff7700", "#ffe6a3"],
+      ["#ff3d8e", "#ff1f5a", "#ffbdd6"],
+      ["#ff3b3b", "#ff6b6b", "#ffffff"],
+      ["#ffffff", "#d9f0ff", "#ff99cc"]
+    ];
+
+    const rockets = [];
+    const particles = [];
+
+    class Rocket {
+      constructor(x, targetY) {
+        this.x = x;
+        this.y = canvas.height - 60;
+        this.targetY = targetY;
+        this.speed = 6 + Math.random() * 4;
+        this.palette = palettes[Math.floor(Math.random() * palettes.length)];
+      }
+      update() {
+        this.y -= this.speed;
+        if (this.y <= this.targetY) {
+          this.explode();
+          return false;
+        }
+        return true;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      }
+      explode() {
+        const count = 90 + Math.floor(Math.random() * 60);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.1;
+          const speed = 1.5 + Math.random() * 5.5;
+          const color = this.palette[Math.floor(Math.random() * this.palette.length)];
+          particles.push(new Particle(this.x, this.y, angle, speed, color));
+        }
+      }
+    }
+
+    class Particle {
+      constructor(x, y, angle, speed, color) {
+        this.x = x;
+        this.y = y;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.color = color;
+        this.alpha = 1;
+        this.decay = 0.008 + Math.random() * 0.01;
+        this.gravity = 0.04;
+        this.friction = 0.985;
+      }
+      update() {
+        this.vx *= this.friction;
+        this.vy *= this.friction;
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+        return this.alpha > 0;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(this.x - this.vx * 4, this.y - this.vy * 4);
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function launchRandom() {
+      const x = canvas.width * 0.15 + Math.random() * (canvas.width * 0.7);
+      const targetY = canvas.height * 0.12 + Math.random() * (canvas.height * 0.42);
+      rockets.push(new Rocket(x, targetY));
+    }
+
+    canvas.addEventListener("click", (e) => {
+      rockets.push(new Rocket(e.clientX, e.clientY));
+    });
+
+    function animate() {
+      ctx.fillStyle = "rgba(5, 5, 10, 0.18)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (Math.random() < 0.045) {
+        launchRandom();
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        rockets[i].draw();
+        if (!rockets[i].update()) rockets.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].draw();
+        if (!particles[i].update()) particles.splice(i, 1);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    launchRandom();
+    setTimeout(launchRandom, 300);
+    setTimeout(launchRandom, 600);
+    animate();
+  </script>
+</body>
+</html>
